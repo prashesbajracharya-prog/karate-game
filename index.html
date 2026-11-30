@@ -4,6 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <meta name="theme-color" content="#08040f" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Karate Clash" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b3173f'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23fff6e7' font-family='sans-serif'%3E%E7%A9%BA%3C/text%3E%3C/svg%3E" />
 <title>KARATE CLASH — Neon Dojo Duels</title>
 <meta name="description" content="A fast, juicy two-player karate fighter in a neon dojo. Solo vs Sensei or local 2P, keyboard and touch." />
 <style>
@@ -152,6 +158,31 @@ body::before{
   footer{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+/* ---------------- online lobby ---------------- */
+.online-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.room-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(30px,8vw,60px);letter-spacing:.22em;color:#ffe1a1;text-shadow:0 0 32px rgba(255,196,92,.45);line-height:1.1;word-break:break-all}
+.code-input{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:.4em;text-align:center}
+#rotateHint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:60;pointer-events:none;white-space:nowrap;background:rgba(10,4,16,.72);font-size:9px}
+.net-live{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:12;pointer-events:none;font-size:clamp(9px,1.5vw,13px);letter-spacing:.24em;text-transform:uppercase;color:#ffe1a1;background:rgba(10,4,16,.6);border:1px solid rgba(255,196,92,.4);padding:4px 10px;border-radius:999px}
+/* ---------------- mobile hardening ---------------- */
+html,body{overscroll-behavior:none}
+body{-webkit-text-size-adjust:100%}
+.stage,.pad,.pad-btn,.dpad,.icon-btn,.btn,.mode-card{touch-action:manipulation}
+.pad,.dpad,.pad-btn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.overlay{-webkit-overflow-scrolling:touch}
+@media (pointer:coarse){
+  .pad-btn{min-height:46px}
+  .icon-btn{width:38px;height:38px;font-size:15px}
+  .field{font-size:16px}
+  .btn{padding:11px 16px}
+}
+@media (max-width:640px){
+  .online-grid{grid-template-columns:1fr}
+  .brand-sub{letter-spacing:.24em}
+  .stage-wrap{padding-top:0}
+  .overlay-full .panel{max-height:none}
+}
 </style>
 </head>
 <body>
@@ -165,6 +196,7 @@ body::before{
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:6px">
+      <span class="chip" id="netChip" hidden style="border-color:rgba(61,224,255,.45);color:#bff4ff">DOJO</span>
       <button class="icon-btn" id="muteBtn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
       <button class="icon-btn" id="padsBtn" title="Toggle touch controls" aria-label="Toggle touch controls">👆</button>
       <button class="icon-btn" id="fsBtn" title="Fullscreen" aria-label="Fullscreen">⛶</button>
@@ -175,6 +207,7 @@ body::before{
   <div class="stage-wrap">
     <div class="stage" id="stage">
       <canvas id="game" aria-label="Karate Clash game arena"></canvas>
+      <div class="chip" id="rotateHint" hidden>↻ Rotate for a wider arena</div>
 
       <div class="hud" id="hud" aria-hidden="true">
         <div class="hud-top">
@@ -239,6 +272,11 @@ body::before{
                 <span style="flex:1;min-width:0"><span class="mode-title">Local 2P · Couch Clash</span><span class="mode-desc">Share one keyboard, or split the touch pads with a friend.</span></span>
                 <span class="chip" style="background:rgba(61,224,255,.16);border-color:rgba(61,224,255,.45)">2P</span>
               </button>
+              <button class="mode-card" id="onlineBtn" style="border-color:rgba(255,91,127,.4)">
+                <span class="mode-icon" style="background:linear-gradient(150deg,#ff8fac,#b3173f);color:#fff3f6">🌐</span>
+                <span style="flex:1;min-width:0"><span class="mode-title">Online Duo · Room Code</span><span class="mode-desc">Peer-to-peer duel across phones, tablets and desktops.</span></span>
+                <span class="chip" style="background:rgba(255,91,127,.16);border-color:rgba(255,91,127,.5)">Live</span>
+              </button>
             </div>
             <div class="legend" style="margin-top:2px">
               <span><b>P1</b> <span class="key">A</span><span class="key">D</span> move · <span class="key">W</span> jump · <span class="key">S</span> guard · <span class="key">J</span><span class="key">K</span><span class="key">L</span> strike</span>
@@ -276,6 +314,9 @@ body::before{
           <div style="display:flex;align-items:baseline;justify-content:space-between">
             <div class="font-display" style="font-size:clamp(22px,4.4vw,38px);line-height:1"><span class="title-gradient">PAUSED</span></div>
             <span class="chip" id="pauseMode">DUEL</span>
+          </div>
+          <div class="alert" id="onlinePause" hidden style="border-color:rgba(61,224,255,.4);background:rgba(20,80,110,.25);color:#b9f1ff">
+            Online duel — the host keeps the clock running while you pause. Resume quickly!
           </div>
           <button class="btn btn-primary" id="resumeBtn">▶ Resume duel</button>
           <div style="display:flex;gap:6px">
@@ -315,6 +356,53 @@ body::before{
             <button class="btn" id="overMenuBtn" style="flex:1">Menu</button>
           </div>
           <div class="legend" style="justify-content:center"><span><span class="key">R</span> instant rematch · <span class="key">ESC</span> menu</span></div>
+        </div>
+      </div>
+
+      <div class="overlay fade-in overlay-full" id="online" hidden style="background:linear-gradient(160deg,rgba(9,4,16,.97),rgba(19,8,26,.96));justify-content:center">
+        <div style="width:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div>
+              <div class="eyebrow">Online duo</div>
+              <div class="font-display" style="font-size:clamp(19px,4.2vw,36px);line-height:1"><span class="title-gradient">FIND YOUR OPPONENT</span></div>
+            </div>
+            <button class="btn btn-sm" id="onlineBack">← Back</button>
+          </div>
+
+          <div class="alert" id="netAlert" hidden></div>
+          <div class="alert" id="netNoLib" hidden style="border-color:rgba(255,196,92,.45);background:rgba(120,80,10,.28);color:#ffe6b3">
+            The online library could not load. Reconnect to the internet and reload this page — solo and local 2P still work offline.
+          </div>
+
+          <div class="online-grid" id="onlineSetup">
+            <div class="panel" style="padding:13px;display:flex;flex-direction:column;gap:8px">
+              <div class="eyebrow">Host a dojo</div>
+              <input class="field" id="onlineName" maxlength="14" placeholder="YOUR NAME" aria-label="Your fighter name" />
+              <button class="btn btn-primary" id="hostBtn">Create online dojo</button>
+              <p style="margin:0;font-size:10px;color:rgba(255,240,220,.6);line-height:1.5">You fight as <b>Kaze</b> (left). Share the 5-letter code or the invite link — your friend joins as <b>Hana</b>.</p>
+            </div>
+            <div class="panel" style="padding:13px;display:flex;flex-direction:column;gap:8px">
+              <div class="eyebrow">Join with a code</div>
+              <input class="field code-input" id="joinCode" maxlength="90" placeholder="CODE" aria-label="Dojo code" inputmode="latin" autocapitalize="characters" autocomplete="off" spellcheck="false" />
+              <button class="btn btn-danger" id="joinBtn">Enter the dojo</button>
+              <div class="hairline"></div>
+              <p style="margin:0;font-size:9.5px;color:rgba(255,240,220,.5);line-height:1.5">Peer-to-peer over WebRTC — no account, no server. Works best on good Wi-Fi; if a connection fails, try a different network.</p>
+            </div>
+          </div>
+
+          <div class="panel pop-in" id="onlineWait" hidden style="padding:clamp(12px,2vw,20px);display:flex;flex-direction:column;gap:9px;align-items:center;text-align:center">
+            <div class="eyebrow">Dojo code</div>
+            <div class="room-code" id="roomCode">-----</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+              <button class="btn btn-primary btn-sm" id="copyLink">Copy invite link</button>
+              <button class="btn btn-sm" id="openLink">Join this code here</button>
+            </div>
+            <div class="legend" style="justify-content:center"><span id="waitName">Waiting for a challenger</span><span class="blink">…</span></div>
+            <div class="legend" style="justify-content:center;opacity:.7"><span>Send the code or link to a friend. The duel starts the moment they join.</span></div>
+            <button class="btn btn-sm" id="cancelHost">Leave dojo</button>
+          </div>
+
+          <div class="legend" style="justify-content:center;opacity:.65"><span>Same device? Open this page in a second browser tab and join with your code to duel yourself.</span></div>
         </div>
       </div>
     </div>
@@ -362,6 +450,7 @@ body::before{
   </footer>
 </div>
 
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="var f=document.createElement('script');f.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(f);"></script>
 <script>
 /* =====================================================================
    KARATE CLASH — single-file edition (no build step, no server)
@@ -486,11 +575,13 @@ body::before{
   };
 
   /* --------------------------------- fx ---------------------------------- */
+  var fxLow = false;
   function Fx() { this.p = []; }
   Fx.prototype.add = function (p) { if (this.p.length > 340) this.p.shift(); this.p.push(p); };
   Fx.prototype.clear = function () { this.p.length = 0; };
   Fx.prototype.burst = function (x, y, n, color, power, dir) {
     dir = dir || 1;
+    if (fxLow) n = Math.max(3, Math.round(n * 0.6));
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, s = (1.5 + Math.random() * 5) * power;
       this.add({ k: Math.random() < 0.35 ? "shard" : "spark", x: x, y: y, vx: Math.cos(a) * s + dir * 1.4, vy: Math.sin(a) * s - 1.2, life: 22 + Math.random() * 22, max: 44, size: 2 + Math.random() * 4.5 * power, color: color, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, g: 0.28, drag: 0.94 });
@@ -1024,7 +1115,8 @@ body::before{
   }
 
   function drawPetals(ctx, t) {
-    for (var i = 0; i < 20; i++) {
+    var total = fxLow ? 10 : 20;
+    for (var i = 0; i < total; i++) {
       var speed = 18 + (i % 5) * 7;
       var x = ((i * 151 + t * speed) % (W + 140)) - 70;
       var y = ((i * 89 + t * (speed * 0.7)) % (H + 60)) - 30;
@@ -1265,6 +1357,367 @@ body::before{
   var currentResult = null;
   var STORE = "karate-clash-scores-v1";
 
+  /* ------------------------------- online duo ------------------------------ */
+  var NET_PREFIX = "karateclash-";
+  var net = {
+    role: null, peer: null, conn: null, code: null, name: "", oppName: "",
+    held: null, events: [], pending: [], queued: {}, consumed: 0, evId: 0,
+    matchId: 0, remote: null, view: null, tick: 0, sendBuf: [], closed: true,
+    predX: 0, predAtk: null
+  };
+
+  function netLib() { return typeof window.Peer === "function"; }
+  function randCode() {
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+    for (var i = 0; i < 5; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
+  }
+  function roomId(code) { return NET_PREFIX + String(code).toUpperCase(); }
+  function netAlert(msg) { var a = $("netAlert"); if (!a) return; if (msg) { a.textContent = msg; a.hidden = false; } else { a.textContent = ""; a.hidden = true; } }
+  function netName() {
+    var el = $("onlineName");
+    var v = (el && el.value ? el.value : "").toUpperCase().replace(/[^A-Z0-9 ._'-]/g, "").trim().slice(0, 14);
+    return v || "PLAYER";
+  }
+  function emptyInput() { return { held: EMPTY, pressed: EMPTY }; }
+  function send(msg) { try { if (net.conn && net.conn.open) net.conn.send(msg); } catch (e) {} }
+
+  function packView(m) {
+    return {
+      f: m.fighters.map(function (f) {
+        return [f.x, f.y, f.facing, f.state, f.stateT, f.hp, f.met, f.combo, f.flash, f.wins, f.atk, f.hitstun, f.vx, f.vy, f.animT, f.key];
+      }),
+      p: m.projectiles.map(function (p) { return [p.id, p.x, p.y, p.vx, p.owner, p.life]; }),
+      s: m.scores, tm: m.timer, r: m.round, ph: m.phase, pt: m.phaseT, mw: m.matchWinner,
+      sh: m.shake, sm: m.slowmo, fl: m.flash, rw: m.roundWinner
+    };
+  }
+  function unpackView(data) {
+    return {
+      fighters: data.f.map(function (a) {
+        return { x: a[0], y: a[1], facing: a[2], state: a[3], stateT: a[4], hp: a[5], met: a[6], combo: a[7], flash: a[8], wins: a[9], atk: a[10], hitstun: a[11], vx: a[12], vy: a[13], animT: a[14], key: a[15] };
+      }),
+      projectiles: data.p.map(function (a) { return { id: a[0], x: a[1], y: a[2], vx: a[3], owner: a[4], life: a[5] }; }),
+      scores: data.s, timer: data.tm, round: data.r, phase: data.ph, phaseT: data.pt,
+      matchWinner: data.mw, roundWinner: data.rw, shake: data.sh, slowmo: data.sm, flash: data.fl
+    };
+  }
+
+  function guestEdge(act) {
+    if (net.role !== "guest") return;
+    var kind = act === "up" ? "jump" : act;
+    net.events.push({ id: ++net.evId, kind: kind });
+    if (net.events.length > 24) net.events = net.events.slice(-16);
+    if (kind !== "jump") net.predAtk = { kind: kind, frames: 16 };
+  }
+
+  function netOpenOverlay(code) {
+    mode = "online";
+    netAlert("");
+    $("onlineSetup").hidden = false;
+    $("onlineWait").hidden = true;
+    $("roomCode").textContent = "-----";
+    $("joinCode").value = code ? String(code).toUpperCase().slice(0, 5) : "";
+    var stored = "";
+    try { stored = window.localStorage.getItem("karate-clash-name") || ""; } catch (e) {}
+    $("onlineName").value = stored;
+    if ($("netNoLib")) $("netNoLib").hidden = netLib();
+    setScreen("online");
+  }
+
+  function closeNet(notify) {
+    var conn = net.conn, peer = net.peer;
+    net.conn = null; net.peer = null; net.role = null; net.code = null;
+    net.remote = null; net.view = null; net.held = null; net.events = []; net.pending = [];
+    net.consumed = 0; net.matchId = 0; net.sendBuf = []; net.predX = 0; net.predAtk = null; net.closed = true;
+    net.queued = {};
+    try { if (notify && conn && conn.open) conn.send({ t: "bye" }); } catch (e) {}
+    try { if (conn) conn.close(); } catch (e) {}
+    try { if (peer) peer.destroy(); } catch (e) {}
+    if ($("onlineSetup")) { $("onlineSetup").hidden = false; $("onlineWait").hidden = true; }
+  }
+
+  function hookConn() {
+    var conn = net.conn;
+    if (!conn) return;
+    conn.on("open", function () {
+      net.closed = false;
+      send({ t: "join", n: net.name });
+      $("onlineSetup").hidden = true;
+      $("onlineWait").hidden = false;
+      $("roomCode").textContent = net.code || "-----";
+      $("waitName").textContent = net.role === "host" ? net.name + " is waiting in the dojo" : "Connecting to the host";
+    });
+    conn.on("data", onNetData);
+    conn.on("close", onNetClose);
+    conn.on("error", onNetClose);
+  }
+
+  function hostRoom() {
+    audio.unlock();
+    if (!netLib()) { if ($("netNoLib")) $("netNoLib").hidden = false; netAlert("Online needs the PeerJS library — check your connection and reload."); return; }
+    closeNet(false);
+    mode = "online";
+    var name = netName();
+    try { window.localStorage.setItem("karate-clash-name", name); } catch (e) {}
+    netAlert("");
+    var attempt = 0;
+    function open() {
+      attempt++;
+      var code = randCode();
+      net.role = "host"; net.code = code; net.name = name; net.oppName = "";
+      $("roomCode").textContent = code;
+      $("waitName").textContent = name + " is waiting in the dojo";
+      $("onlineSetup").hidden = true; $("onlineWait").hidden = false;
+      if ($("onlineName").value) $("onlineName").value = name;
+      var peer;
+      try { peer = new window.Peer(roomId(code), { debug: 0 }); } catch (e) { netAlert("Could not open the dojo. Check your connection."); return; }
+      net.peer = peer;
+      peer.on("open", function () { net.closed = false; netAlert(""); });
+      peer.on("connection", function (conn) {
+        if (net.conn && net.conn.open) { try { conn.close(); } catch (e) {} return; }
+        net.conn = conn;
+        hookConn();
+      });
+      peer.on("error", function (err) {
+        var type = err && err.type;
+        if (type === "unavailable-id" && attempt < 5) { try { peer.destroy(); } catch (e) {} open(); return; }
+        if (type === "peer-unavailable" || type === "disconnected") return;
+        netAlert("Dojo error: " + (type || "connection failed") + ". Try again.");
+      });
+    }
+    open();
+  }
+
+  function joinRoom() {
+    audio.unlock();
+    var raw = String($("joinCode").value || "").trim().toUpperCase();
+    var found = raw.match(/(?:ROOM=|CODE=)([A-Z0-9]{4,6})/);
+    var code = found ? found[1] : raw.replace(/[^A-Z0-9]/g, "");
+    if (code.length > 5) code = code.slice(-5);
+    if (code.length < 4) { netAlert("Enter the 5-letter dojo code (or paste the invite link)."); return; }
+    if (!netLib()) { if ($("netNoLib")) $("netNoLib").hidden = false; netAlert("Online needs the PeerJS library — check your connection and reload."); return; }
+    closeNet(false);
+    mode = "online";
+    var name = netName();
+    try { window.localStorage.setItem("karate-clash-name", name); } catch (e) {}
+    net.role = "guest"; net.code = code; net.name = name; net.oppName = "";
+    netAlert("");
+    $("roomCode").textContent = code;
+    $("waitName").textContent = "Connecting to the host";
+    $("onlineSetup").hidden = true; $("onlineWait").hidden = false;
+    var peer;
+    try { peer = new window.Peer({ debug: 0 }); } catch (e) { netAlert("Could not start the connection."); return; }
+    net.peer = peer;
+    peer.on("open", function () {
+      net.closed = false;
+      net.conn = peer.connect(roomId(code), { reliable: true });
+      hookConn();
+    });
+    peer.on("error", function (err) {
+      var type = err && err.type;
+      if (type === "peer-unavailable") netAlert("No dojo with code " + code + " is open. Check the code, or host one instead.");
+      else netAlert("Connection problem: " + (type || "unknown") + ". Try again.");
+    });
+  }
+
+  function onlineStartMatch() {
+    mode = "online";
+    net.matchId = Date.now();
+    net.consumed = 0; net.pending = []; net.queued = {}; net.held = null; net.sendBuf = [];
+    net.remote = null; net.view = null; net.events = []; net.evId = 0; net.predX = 0; net.predAtk = null;
+    $("pauseMode").textContent = "ONLINE DUEL";
+    startMatch(makeMatch("online", false));
+    if (net.role === "host") sendSnapshot();
+  }
+
+  function sendSnapshot() {
+    if (!match || !net.conn || !net.conn.open) return;
+    var msg = { t: "s", id: net.matchId, v: packView(match), e: net.sendBuf.slice(-16), a: net.consumed };
+    net.sendBuf = [];
+    send(msg);
+  }
+
+  function onNetData(msg) {
+    if (!msg || !msg.t) return;
+    if (msg.t === "join" && net.role === "host") {
+      net.oppName = String(msg.n || "PLAYER 2").toUpperCase().slice(0, 14);
+      send({ t: "hello", n: net.name });
+      audio.play("gong");
+      onlineStartMatch();
+      return;
+    }
+    if (msg.t === "hello" && net.role === "guest") {
+      net.oppName = String(msg.n || "PLAYER 1").toUpperCase().slice(0, 14);
+      $("waitName").textContent = "Connected to " + net.oppName + " — waiting for the first strike";
+      return;
+    }
+    if (msg.t === "i" && net.role === "host") {
+      net.held = msg.h || null;
+      if (Object.prototype.toString.call(msg.e) === "[object Array]") {
+        for (var i = 0; i < msg.e.length; i++) {
+          var ev = msg.e[i];
+          if (ev && typeof ev.id === "number" && ev.id > net.consumed && !net.queued[ev.id]) {
+            net.queued[ev.id] = true;
+            net.pending.push(ev);
+          }
+        }
+        net.pending.sort(function (a, b) { return a.id - b.id; });
+        if (net.pending.length > 16) net.pending = net.pending.slice(-16);
+      }
+      return;
+    }
+    if (msg.t === "s" && net.role === "guest") { applySnapshot(msg); return; }
+    if (msg.t === "rematch" && net.role === "host") { onlineStartMatch(); return; }
+    if (msg.t === "bye") { onNetClose(); return; }
+  }
+
+  function onNetClose() {
+    if (net.closed) return;
+    net.closed = true;
+    if (mode !== "online" && !net.role) return;
+    match = null;
+    closeNet(false);
+    mode = "solo";
+    if (!demo) demo = makeMatch("local", true);
+    setScreen("online");
+    netAlert("The other fighter left the dojo. Host a room or join with a code again.");
+  }
+
+  function applySnapshot(msg) {
+    if (!msg || !msg.v) return;
+    var v = unpackView(msg.v);
+    if (msg.id !== net.matchId) {
+      net.matchId = msg.id;
+      mode = "online";
+      fx.clear();
+      currentResult = null;
+      net.events = []; net.predX = 0; net.predAtk = null;
+      $("savedMsg").hidden = true;
+      $("saveRow").style.display = "flex";
+      $("overMsg").hidden = true;
+      $("over").hidden = true;
+      net.remote = v;
+      net.view = unpackView(msg.v);
+      announceText("ROUND 1", false);
+      audio.play("gong");
+      setScreen("fight");
+    }
+    net.remote = v;
+    if (Object.prototype.toString.call(msg.e) === "[object Array]" && msg.e.length) fx.fromEvents(msg.e);
+    if (typeof msg.a === "number" && msg.a > 0) {
+      net.events = net.events.filter(function (e) { return e.id > msg.a; });
+    }
+    if (v.phase === "over" && !currentResult) showResults(v);
+  }
+
+  function guestTick() {
+    net.tick++;
+    var remote = net.remote;
+    if (!remote) return;
+    var cur = net.view || remote;
+    var held = heldFor(2);
+    var dir = (held.right ? 1 : 0) - (held.left ? 1 : 0);
+    if (dir !== 0) net.predX += dir * 2.4;
+    net.predX *= 0.9;
+    net.predX = Math.max(-50, Math.min(50, net.predX));
+    if (net.predAtk) { net.predAtk.frames--; if (net.predAtk.frames <= 0) net.predAtk = null; }
+    var k = 0.34;
+    var fighters = remote.fighters.map(function (rf, i) {
+      var cf = cur.fighters[i] || rf;
+      var state = rf.state, stateT = rf.stateT, atk = rf.atk;
+      if (i === 1 && net.predAtk && rf.state !== "hurt" && rf.state !== "ko") {
+        state = net.predAtk.kind; atk = net.predAtk.kind; stateT = 17 - net.predAtk.frames;
+      }
+      return {
+        x: cf.x + (rf.x - cf.x) * k + (i === 1 ? net.predX : 0),
+        y: cf.y + (rf.y - cf.y) * 0.5,
+        hp: cf.hp + (rf.hp - cf.hp) * 0.3,
+        met: cf.met + (rf.met - cf.met) * 0.3,
+        facing: rf.facing, state: state, stateT: stateT, atk: atk, combo: rf.combo,
+        flash: rf.flash, wins: rf.wins, hitstun: rf.hitstun, vx: rf.vx, vy: rf.vy,
+        animT: rf.animT, key: rf.key
+      };
+    });
+    net.view = {
+      fighters: fighters, projectiles: remote.projectiles, scores: remote.scores,
+      timer: remote.timer, round: remote.round, phase: remote.phase, phaseT: remote.phaseT,
+      matchWinner: remote.matchWinner, roundWinner: remote.roundWinner,
+      shake: remote.shake, slowmo: remote.slowmo, flash: remote.flash
+    };
+    if (remote.phase === "over" && !currentResult) showResults(net.view);
+    if (net.conn && net.conn.open && net.tick % 3 === 0) send({ t: "i", h: held, e: net.events.slice(-10), a: net.matchId });
+  }
+
+  function onlineHostStep() {
+    if (!match || match.phase === "over") return;
+    var frozen = match.hitstop > 0 || match.phase !== "fight";
+    var events = [];
+    var p1 = frozen ? emptyInput() : nextInput(1);
+    var p2 = emptyInput();
+    if (!frozen) {
+      var h = {}, pressed = {}, key;
+      for (key in EMPTY) h[key] = !!(net.held && net.held[key]);
+      for (key in EMPTY) pressed[key] = false;
+      var budget = net.pending.length > 4 ? 2 : 1;
+      for (var ei = 0; ei < budget; ei++) {
+        var ev = net.pending.shift();
+        if (!ev) break;
+        if (ev.kind === "jump") pressed.up = true;
+        else if (pressed[ev.kind] !== undefined) pressed[ev.kind] = true;
+        net.consumed = Math.max(net.consumed, ev.id);
+        if (net.queued[ev.id]) delete net.queued[ev.id];
+      }
+      p2 = { held: h, pressed: pressed };
+    }
+    stepMatch(match, [p1, p2], events);
+    if (events.length) {
+      fx.fromEvents(events);
+      net.sendBuf = net.sendBuf.concat(events);
+      if (net.sendBuf.length > 46) net.sendBuf = net.sendBuf.slice(-32);
+    }
+    net.tick++;
+    if (net.tick % 4 === 0) sendSnapshot();
+  }
+
+  function hudName(i) {
+    if (mode === "solo") return i === 0 ? "YOU" : "SENSEI";
+    if (mode === "online") {
+      var host = net.name || "PLAYER 1", guest = net.oppName || "PLAYER 2";
+      return net.role === "guest" ? (i === 0 ? guest : host) : (i === 0 ? host : guest);
+    }
+    return i === 0 ? "PLAYER 1" : "PLAYER 2";
+  }
+  function hudModel() {
+    if (mode === "online" && net.role === "guest") return net.view || net.remote || demo;
+    return match || demo;
+  }
+
+  function inviteLink(code) {
+    var loc = window.location;
+    var base = String(loc.href || "").split("?")[0].split("#")[0];
+    return base + "?room=" + code;
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.top = "-100px"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+  function copyInvite() {
+    if (!net.code) return;
+    var link = inviteLink(net.code);
+    var btn = $("copyLink");
+    var done = function () { if (!btn) return; btn.textContent = "Copied!"; setTimeout(function () { btn.textContent = "Copy invite link"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done).catch(function () { fallbackCopy(link); done(); });
+    } else { fallbackCopy(link); done(); }
+  }
+
+
   var KEYS = {
     a: [1, "left"], d: [1, "right"], w: [1, "up"], s: [1, "down"], j: [1, "punch"], k: [1, "kick"], l: [1, "special"],
     arrowleft: [2, "left"], arrowright: [2, "right"], arrowup: [2, "up"], arrowdown: [2, "down"],
@@ -1279,7 +1732,8 @@ body::before{
   function heldFor(side) {
     var held = {};
     for (var k in EMPTY) held[k] = false;
-    var groups = (mode === "solo" && side === 1) ? [1, 2] : [side];
+    var mirror = (mode === "solo" && side === 1) || (mode === "online" && net.role === "guest" && side === 2);
+    var groups = mirror ? [1, 2] : [side];
     groups.forEach(function (g) {
       ["left", "right", "up", "down", "punch", "kick", "special"].forEach(function (act) {
         if (padHeld[g].has(act) || GROUP[g][act].some(function (key) { return keys.has(key); })) held[act] = true;
@@ -1353,9 +1807,18 @@ body::before{
     $("menu").hidden = next !== "menu";
     $("pause").hidden = next !== "paused";
     $("over").hidden = next !== "over";
-    $("hud").style.display = next === "menu" ? "none" : "flex";
+    if ($("online")) $("online").hidden = next !== "online";
+    if ($("netChip")) {
+      var showChip = mode === "online" && net.code && next !== "online" && next !== "menu";
+      $("netChip").hidden = !showChip;
+      if (showChip) $("netChip").textContent = "DOJO " + net.code + (net.role === "guest" ? " · HANA" : " · KAZE");
+    }
+    if ($("onlinePause")) $("onlinePause").hidden = mode !== "online";
+    $("hud").style.display = next === "menu" || next === "online" ? "none" : "flex";
     $("pauseBtn").hidden = !(next === "fight" || next === "paused");
     $("pauseBtn").textContent = next === "paused" ? "Resume" : "Pause";
+    updateRotateHint();
+    if (next === "fight") requestWake(); else releaseWake();
     renderPads();
   }
 
@@ -1376,23 +1839,42 @@ body::before{
     setScreen("fight");
   }
   function startMode(m) {
+    if (net.role) closeNet(true);
     mode = m;
     $("pauseMode").textContent = m === "solo" ? "SOLO DUEL" : "LOCAL 2P";
     startMatch(makeMatch(m, false));
   }
 
   function endMatch() {
-    var m = match;
-    if (!m) return;
-    var names = mode === "solo" ? ["YOU", "SENSEI"] : ["PLAYER 1", "PLAYER 2"];
-    var winner = m.matchWinner;
-    currentResult = { mode: mode, winner: winner, scores: [Math.round(m.scores[0]), Math.round(m.scores[1])], wins: [m.fighters[0].wins, m.fighters[1].wins], rounds: m.round, names: names };
+    if (!match) return;
+    showResults(match);
+  }
+
+  function showResults(view) {
+    if (!view) return;
+    var names;
+    if (mode === "online") {
+      names = net.role === "guest"
+        ? [net.oppName || "PLAYER 1", net.name || "PLAYER 2"]
+        : [net.name || "PLAYER 1", net.oppName || "PLAYER 2"];
+    } else if (mode === "solo") names = ["YOU", "SENSEI"];
+    else names = ["PLAYER 1", "PLAYER 2"];
+    var winner = view.matchWinner || 0;
+    var localIndex = mode === "online" ? (net.role === "host" ? 0 : 1) : (mode === "solo" ? 0 : (winner ? winner - 1 : 0));
+    currentResult = {
+      mode: mode, winner: winner, names: names, localIndex: localIndex,
+      scores: [Math.round(view.scores[0]), Math.round(view.scores[1])],
+      wins: [view.fighters[0].wins, view.fighters[1].wins],
+      rounds: view.round
+    };
     var title = $("overTitle");
     title.innerHTML = winner === 0
       ? '<span class="title-gradient">DRAW</span>'
       : '<span class="crimson-gradient">' + esc(names[winner - 1]) + '</span><span class="title-gradient"> WINS</span>';
-    $("overMeta").textContent = (mode === "solo" ? "SOLO DUEL" : "LOCAL 2P") + " · " + m.round + " ROUNDS";
-    var wi = winner ? winner - 1 : 0;
+    var modeLabel = mode === "solo" ? "SOLO DUEL" : mode === "local" ? "LOCAL 2P" : "ONLINE DUEL";
+    $("overMeta").textContent = modeLabel + " · " + view.round + " ROUNDS";
+    $("againBtn").textContent = mode === "online" ? (net.role === "guest" ? "⟳ Request rematch" : "⟳ Rematch") : "⟳ Rematch";
+    var wi = winner ? winner - 1 : localIndex;
     $("overScore").textContent = currentResult.scores[wi].toLocaleString("en-US");
     var cards = $("overCards");
     cards.innerHTML = "";
@@ -1406,18 +1888,29 @@ body::before{
         '<div style="font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:900;margin-top:3px;color:' + (isWin ? "#ffe1a1" : "#fff6e7") + '">' + currentResult.scores[i].toLocaleString("en-US") + "</div>";
       cards.appendChild(d);
     });
+    $("overMsg").textContent = "★ New dojo record";
     var best = scores.length ? Math.max.apply(null, scores.map(function (e) { return e.score; })) : 0;
-    $("overMsg").hidden = !(currentResult.scores[wi] > best);
+    $("overMsg").hidden = !(currentResult.scores[localIndex] > best);
     var stored = "";
     try { stored = window.localStorage.getItem("karate-clash-name") || ""; } catch (e) {}
-    $("nameInput").value = (stored || (mode === "solo" ? "PLAYER 1" : names[wi])).toUpperCase();
+    $("nameInput").value = (stored || (mode === "solo" ? "PLAYER 1" : names[localIndex])).toUpperCase();
     audio.play("win");
     setScreen("over");
+    if (mode === "online" && net.role === "host") sendSnapshot();
   }
 
   function saveResult() {
     if (!currentResult) return;
-    var wi = currentResult.mode === "solo" ? 0 : currentResult.winner ? currentResult.winner - 1 : 0;
+    var wi = typeof currentResult.localIndex === "number"
+      ? currentResult.localIndex
+      : currentResult.mode === "solo" ? 0 : currentResult.winner ? currentResult.winner - 1 : 0;
+    var sc = currentResult.scores[wi];
+    if (!(sc > 0)) {
+      var note = $("overMsg");
+      note.hidden = false;
+      note.textContent = "No points to carve yet — land hits and take a round first.";
+      return;
+    }
     var name = ($("nameInput").value || "FIGHTER").toUpperCase().slice(0, 14);
     try { window.localStorage.setItem("karate-clash-name", name); } catch (e) {}
     saveScore({ name: name, score: currentResult.scores[wi], mode: currentResult.mode, rounds: currentResult.rounds, date: new Date().toISOString() });
@@ -1430,16 +1923,21 @@ body::before{
   function renderPads() {
     var show = padsOn && (state === "fight" || state === "paused");
     $("pads").className = "touch-deck" + (show ? " visible" : "");
-    var duel = mode === "local";
-    $("pad2").style.display = duel ? "flex" : "none";
+    var local = mode === "local";
+    var guest = mode === "online" && net.role === "guest";
+    $("pad1").style.display = guest ? "none" : "flex";
+    $("pad2").style.display = local || guest ? "flex" : "none";
     $("pad1name").textContent = mode === "solo" ? "YOU" : "P1";
-    $("pad2name").textContent = "P2";
-    $("p1name").textContent = mode === "solo" ? "YOU" : "PLAYER 1";
-    $("p2name").textContent = mode === "solo" ? "SENSEI" : "PLAYER 2";
+    $("pad2name").textContent = guest ? "YOU" : "P2";
+    $("p1name").textContent = hudName(0);
+    $("p2name").textContent = hudName(1);
   }
 
   function updateHud() {
-    var m = match || demo;
+    var m = hudModel();
+    if (!m || !m.fighters) m = demo;
+    $("p1name").textContent = hudName(0);
+    $("p2name").textContent = hudName(1);
     var f1 = m.fighters[0], f2 = m.fighters[1];
     $("p1hp").style.transform = "scaleX(" + Math.max(0, f1.hp) / MAXHP + ")";
     $("p1hp").className = "fill" + (f1.hp <= 30 ? " low" : "");
@@ -1482,6 +1980,14 @@ body::before{
     var dt = Math.min(70, now - last);
     last = now;
     acc += dt;
+    perf.ema = perf.ema * 0.92 + dt * 0.08;
+    perf.n++;
+    if (!quality.low && perf.n > 120 && perf.ema > 23) {
+      quality.low = true;
+      quality.dprCap = 1.5;
+      fxLow = true;
+      resize();
+    }
     var guard = 0;
     while (guard < 4) {
       var slow = state === "fight" && match && match.slowmo > 0 ? 2.4 : 1;
@@ -1495,7 +2001,10 @@ body::before{
         stepMatch(demo, [demoInput(demo, 0), demoInput(demo, 1)], ev);
         fx.fromEvents(ev.filter(function (e) { return e.type !== "round"; }));
       } else if (state === "fight") {
-        if (match && match.phase !== "over") {
+        if (mode === "online") {
+          if (net.role === "host") onlineHostStep();
+          else guestTick();
+        } else if (match && match.phase !== "over") {
           var frozen = match.hitstop > 0 || match.phase !== "fight";
           var e2 = [];
           var p1 = frozen ? { held: EMPTY, pressed: EMPTY } : nextInput(1);
@@ -1505,12 +2014,18 @@ body::before{
           stepMatch(match, [p1, p2], e2);
           if (e2.length) fx.fromEvents(e2);
         }
+      } else if (state === "over" && mode === "online" && net.role === "host") {
+        net.tick++;
+        if (net.tick % 30 === 0) sendSnapshot();
       }
     }
     if (acc > 1000 / 60 * 8) acc = 0;
     if (state !== "paused") fx.update();
 
-    var view = state === "menu" ? demo : match || demo;
+    var view;
+    if (state === "menu") view = demo;
+    else if (mode === "online" && net.role === "guest") view = net.view || net.remote || demo;
+    else view = match || demo;
     render(ctx, cssW, cssH, view, now / 1000);
     hudTime += dt;
     if (hudTime > 80) {
@@ -1519,19 +2034,49 @@ body::before{
     }
   }
 
-  /* canvas sizing */
+  /* canvas sizing + adaptive quality + mobile helpers */
   var cssW = 960, cssH = 540;
+  var quality = { dprCap: 2, low: false };
+  var perf = { ema: 16, n: 0 };
+  var wakeLock = null;
+
   function resize() {
     var rect = canvas.getBoundingClientRect();
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var dpr = Math.min(quality.dprCap, window.devicePixelRatio || 1);
     cssW = Math.max(240, Math.round(rect.width));
     cssH = Math.max(160, Math.round(rect.height));
-    canvas.width = Math.round(cssW * dpr);
-    canvas.height = Math.round(cssH * dpr);
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    updateRotateHint();
+  }
+  function requestWake() {
+    try {
+      if (navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request("screen").then(function (lock) { wakeLock = lock; }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function releaseWake() {
+    try { if (wakeLock && wakeLock.release) wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+  }
+  function updateRotateHint() {
+    var el = $("rotateHint");
+    if (!el) return;
+    var portrait = window.innerHeight > window.innerWidth;
+    var narrow = window.innerWidth < 780;
+    el.hidden = !(portrait && narrow && (state === "fight" || state === "paused"));
   }
   window.addEventListener("resize", resize);
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+  window.addEventListener("orientationchange", function () { setTimeout(resize, 220); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) releaseWake();
+    else if (state === "fight") requestWake();
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(canvas);
   resize();
 
   /* input wiring */
@@ -1546,6 +2091,7 @@ body::before{
         e.preventDefault();
         if (state === "fight" || state === "paused") togglePause();
         else if (state === "over") toMenu();
+        else if (state === "online") { closeNet(true); mode = "solo"; setScreen("menu"); }
       }
       return;
     }
@@ -1563,8 +2109,12 @@ body::before{
     if (k.indexOf("arrow") === 0 || k === " ") e.preventDefault();
     keys.add(k);
     if (e.repeat) return;
-    var side = mode === "solo" ? 1 : b[0];
-    if (isEdge(b[1])) queueEdge(side, b[1]);
+    var side = mode === "solo" ? 1 : mode === "online" ? (net.role === "guest" ? 2 : 1) : b[0];
+    if (mode === "online" && net.role !== "guest" && b[0] !== 1) return;
+    if (isEdge(b[1])) {
+      if (mode === "online" && net.role === "guest") guestEdge(b[1]);
+      else queueEdge(side, b[1]);
+    }
   });
   window.addEventListener("keyup", function (e) { keys.delete(e.key.toLowerCase()); });
   window.addEventListener("blur", function () { keys.clear(); padHeld = { 1: new Set(), 2: new Set() }; document.querySelectorAll(".pad-btn").forEach(function (b) { b.classList.remove("active"); }); });
@@ -1579,7 +2129,10 @@ body::before{
       var set = padHeld[side];
       var was = set.has(act);
       set.add(act);
-      if (!was && isEdge(act)) queueEdge(side, act);
+      if (!was && isEdge(act)) {
+        if (mode === "online" && net.role === "guest") { if (side === 2) guestEdge(act); }
+        else queueEdge(side, act);
+      }
       if (btn.setPointerCapture && e && e.pointerId !== undefined) { try { btn.setPointerCapture(e.pointerId); } catch (err) {} }
     }
     function up(e) { if (e) e.preventDefault(); btn.classList.remove("active"); padHeld[side].delete(act); }
@@ -1595,10 +2148,27 @@ body::before{
     else if (state === "paused") { setScreen("fight"); keys.clear(); audio.play("ui"); }
   }
   function restart() {
-    if (mode === "local" || mode === "solo") startMode(mode);
+    if (mode === "online") {
+      if (net.role === "host") {
+        onlineStartMatch();
+      } else if (net.role === "guest") {
+        send({ t: "rematch" });
+        netAlert("");
+        $("onlineSetup").hidden = true;
+        $("onlineWait").hidden = false;
+        $("roomCode").textContent = net.code || "-----";
+        $("waitName").textContent = "Rematch requested — waiting for the host";
+        setScreen("online");
+        audio.play("ui");
+      }
+      return;
+    }
+    startMode(mode);
   }
   function toMenu() {
+    if (net.role) closeNet(true);
     match = null;
+    mode = "solo";
     if (!demo) demo = makeMatch("local", true);
     setScreen("menu");
     audio.play("ui");
@@ -1619,6 +2189,30 @@ body::before{
 
   $("soloBtn").addEventListener("click", function () { audio.unlock(); startMode("solo"); });
   $("localBtn").addEventListener("click", function () { audio.unlock(); startMode("local"); });
+  $("onlineBtn").addEventListener("click", function () { audio.unlock(); audio.play("ui"); netOpenOverlay(""); });
+  $("onlineBack").addEventListener("click", function () {
+    closeNet(true);
+    mode = "solo";
+    setScreen("menu");
+    audio.play("ui");
+  });
+  $("hostBtn").addEventListener("click", hostRoom);
+  $("joinBtn").addEventListener("click", joinRoom);
+  $("joinCode").addEventListener("input", function () {
+    this.value = this.value.toUpperCase().slice(0, 90);
+  });
+  $("joinCode").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); joinRoom(); } });
+  $("onlineName").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); hostRoom(); } });
+  $("copyLink").addEventListener("click", copyInvite);
+  $("openLink").addEventListener("click", function () {
+    if (net.code) { $("joinCode").value = net.code; joinRoom(); }
+  });
+  $("cancelHost").addEventListener("click", function () {
+    closeNet(true);
+    mode = "solo";
+    setScreen("menu");
+    audio.play("ui");
+  });
   $("resumeBtn").addEventListener("click", togglePause);
   $("restartBtn").addEventListener("click", restart);
   $("menuBtn").addEventListener("click", toMenu);
@@ -1657,15 +2251,31 @@ body::before{
   } catch (e) {}
   $("muteBtn").textContent = muted ? "🔇" : "🔊";
   $("muteBtn2").textContent = muted ? "🔇 Sound off" : "🔊 Sound on";
+
+  var rootEl = document.documentElement;
+  if (!rootEl.requestFullscreen && !rootEl.webkitRequestFullscreen) {
+    $("fsBtn").style.display = "none";
+  }
+  if ($("netNoLib") && !netLib()) $("netNoLib").hidden = false;
+
+  var roomParam = "";
+  try {
+    var search = String(window.location.search || "");
+    var q = new URLSearchParams(search);
+    roomParam = String(q.get("room") || q.get("code") || "");
+    if (!roomParam && window.location.hash && window.location.hash.length > 1) roomParam = window.location.hash.slice(1);
+    roomParam = roomParam.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+  } catch (e) { roomParam = ""; }
+
   setScreen("menu");
+  if (roomParam) netOpenOverlay(roomParam);
   requestAnimationFrame(loop);
+
+  /* small debug/embed hook (harmless): window.__karateClash() */
+  window.__karateClash = function () {
+    return { state: state, mode: mode, net: net, match: match, demo: demo, quality: quality };
+  };
 })();
 </script>
 </body>
 </html>
-  
-  
-  
-  
- 
-    
