@@ -309,6 +309,93 @@ body{-webkit-text-size-adjust:100%}
   .touch-deck .pad-btn { min-height: 44px; }
   .hud { padding-top: calc(env(safe-area-inset-top, 0px) + 4px); }
 }
+
+/* ================= PlayStation-style on-screen controller ================= */
+.touch-deck{pointer-events:none;align-items:flex-end;justify-content:center;gap:8px}
+.touch-deck.visible{display:flex}
+.controller{
+  pointer-events:auto;position:relative;flex:0 1 auto;min-width:0;
+  --cell:clamp(24px,7.4vw,31px);--face:calc(var(--cell) - 3px);
+  padding:6px 9px 7px;border-radius:24px;
+  background:linear-gradient(165deg,rgba(44,28,58,.94),rgba(14,8,20,.96) 60%,rgba(8,4,12,.97));
+  border:1px solid rgba(255,240,220,.2);
+  box-shadow:0 16px 34px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14), inset 0 -10px 20px rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  display:flex;flex-direction:column;gap:5px;touch-action:none;user-select:none;
+}
+.ctl-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ctl-brand{display:flex;flex-direction:column;align-items:center;line-height:1;color:rgba(255,240,220,.62);font-size:7.5px;letter-spacing:.2em;text-transform:uppercase}
+.ctl-brand i{font-style:normal;font-size:6px;letter-spacing:.16em;opacity:.55;margin-top:2px}
+.ctl-body{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.touch-deck .controller .shoulder{
+  min-height:0;height:20px;min-width:42px;padding:0 6px;border-radius:8px;
+  font-size:7.5px;font-weight:900;letter-spacing:.14em;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05));
+  border:1px solid rgba(255,240,220,.26);border-bottom-width:3px;color:rgba(255,246,232,.9);
+  display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.35);touch-action:none;
+}
+.touch-deck .controller .shoulder.active{transform:translateY(2px);border-bottom-width:1px;background:linear-gradient(180deg,#ffd6a0,#ff9d4d);color:#24090d}
+.dpad{
+  display:grid;grid-template-columns:repeat(3,var(--cell));grid-template-rows:repeat(3,var(--cell));gap:2px;
+  position:relative;place-items:center;width:auto;
+}
+.touch-deck .controller .dpad{width:auto}
+.touch-deck .controller .dpad-btn{
+  width:100%;height:var(--cell);min-height:0;padding:0;border-radius:7px;
+  display:grid;place-items:center;font-size:11px;line-height:1;
+  color:rgba(255,246,232,.92);
+  background:linear-gradient(180deg,rgba(96,78,116,.95),rgba(38,26,50,.98));
+  border:1px solid rgba(255,240,220,.24);
+  box-shadow:0 2px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.16);
+  touch-action:none;
+}
+.touch-deck .controller .dpad-btn.active{background:linear-gradient(180deg,#ffe0ab,#ff9d4d);color:#260a0f;box-shadow:0 0 14px rgba(255,170,80,.55)}
+.dpad-up{grid-area:1/2;border-radius:8px 8px 5px 5px}
+.dpad-left{grid-area:2/1;border-radius:8px 5px 5px 8px}
+.dpad-right{grid-area:2/3;border-radius:5px 8px 8px 5px}
+.dpad-down{grid-area:3/2;border-radius:5px 5px 8px 8px}
+.dpad-hub{grid-area:2/2;width:calc(var(--cell) * .62);height:calc(var(--cell) * .62);border-radius:5px;background:radial-gradient(circle at 40% 30%,rgba(255,255,255,.12),rgba(0,0,0,.55));border:1px solid rgba(255,240,220,.1)}
+.faces{display:grid;grid-template-columns:repeat(3,var(--cell));grid-template-rows:repeat(3,var(--cell));gap:1px;place-items:center}
+.touch-deck .controller .face{
+  width:var(--face);height:var(--face);min-height:0;padding:0;border-radius:999px;
+  display:grid;place-items:center;font-size:calc(var(--face) * .52);font-weight:900;line-height:1;
+  background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.22),rgba(24,14,32,.98) 62%);
+  border:2px solid currentColor;box-shadow:0 2px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.2);
+  touch-action:none;
+}
+.face.tri{grid-area:1/2;color:#7ff0b3}.face.cir{grid-area:2/3;color:#ff7a95}
+.face.cro{grid-area:3/2;color:#8fbcff}.face.sqr{grid-area:2/1;color:#ffa6de}
+.touch-deck .controller .face.active{
+  background:radial-gradient(circle at 38% 30%,#fff,rgba(255,214,150,.95) 45%,rgba(255,140,60,.95));
+  color:#2a0b10;box-shadow:0 0 18px rgba(255,190,120,.62),0 2px 0 rgba(0,0,0,.4);
+}
+.ctl-ps{
+  width:20px;height:20px;border-radius:999px;display:grid;place-items:center;
+  font-size:6.5px;font-weight:900;letter-spacing:.04em;color:#0b0610;
+  background:radial-gradient(circle at 35% 30%,#fff,#ffd98a 55%,#e9a94a);
+  border:1px solid rgba(255,255,255,.65);box-shadow:0 1px 6px rgba(255,196,92,.5);
+  touch-action:none;cursor:pointer;
+}
+.ctl-sysrow{display:flex;align-items:center;justify-content:center;gap:6px}
+.sys-btn{
+  min-height:14px;padding:1px 7px;border-radius:999px;font-size:6.5px;font-weight:800;letter-spacing:.16em;
+  color:rgba(255,240,220,.66);background:rgba(255,255,255,.06);border:1px solid rgba(255,240,220,.18);
+  text-transform:uppercase;cursor:pointer;touch-action:none;
+}
+.sys-btn:active{background:rgba(255,214,150,.8);color:#24090d}
+/* two controllers on one phone: compress so both fit side by side */
+.touch-deck[data-two="true"] .controller{--cell:clamp(19px,6.1vw,25px);--face:calc(var(--cell) - 3px);padding:5px 6px 6px;border-radius:18px}
+.touch-deck[data-two="true"] .ctl-brand i{display:none}
+.touch-deck[data-two="true"] .ctl-body{gap:5px}
+.touch-deck[data-two="true"] .ctl-ps{display:none}
+.touch-deck[data-two="true"] .shoulder{min-width:34px;height:17px;font-size:6.5px}
+.touch-deck[data-two="true"] .sys-btn{font-size:5.5px;padding:1px 5px}
+.touch-deck[data-two="true"] .ctl-sysrow{gap:4px}
+@media (max-height:420px){
+  .touch-deck .controller{--cell:26px;--face:23px}
+  .touch-deck[data-two="true"] .controller{--cell:23px;--face:20px}
+  .touch-deck .controller .ctl-sysrow{display:none}
+}
 </style>
 </head>
 <body>
@@ -324,7 +411,7 @@ body{-webkit-text-size-adjust:100%}
     <div style="display:flex;align-items:center;gap:6px">
       <span class="chip" id="netChip" hidden style="border-color:rgba(61,224,255,.45);color:#bff4ff">DOJO</span>
       <button class="icon-btn" id="muteBtn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
-      <button class="icon-btn" id="padsBtn" title="Toggle touch controls" aria-label="Toggle touch controls">👆</button>
+      <button class="icon-btn" id="padsBtn" title="Toggle on-screen controller" aria-label="Toggle on-screen controller">👆</button>
       <button class="icon-btn" id="fsBtn" title="Fullscreen" aria-label="Fullscreen">⛶</button>
       <button class="btn btn-sm" id="pauseBtn" hidden>Pause</button>
     </div>
@@ -535,42 +622,64 @@ body{-webkit-text-size-adjust:100%}
   </div>
 
   <div class="touch-deck" id="pads">
-    <div class="pad" id="pad1">
-      <div class="pad-label"><span style="color:#3de0ff">風 <span id="pad1name">YOU</span></span><span>KAZE</span></div>
-      <div class="pad-grid">
-        <div class="dpad">
-          <span></span><button class="pad-btn" data-side="1" data-act="up">▲<small>JUMP</small></button><span></span>
-          <button class="pad-btn" data-side="1" data-act="left">◀<small>MOVE</small></button>
-          <button class="pad-btn" data-side="1" data-act="down">🛡<small>GUARD</small></button>
-          <button class="pad-btn" data-side="1" data-act="right">▶<small>MOVE</small></button>
+    <div class="controller" id="pad1" data-side="1">
+      <div class="ctl-top">
+        <button type="button" class="pad-btn shoulder" data-side="1" data-act="down" aria-label="Guard">L1</button>
+        <span class="ctl-brand"><span id="pad1name">YOU</span><i>HANA</i></span>
+        <button type="button" class="pad-btn shoulder" data-side="1" data-act="up" aria-label="Jump">L2</button>
+      </div>
+      <div class="ctl-body">
+        <div class="dpad" aria-label="D-pad">
+          <button type="button" class="pad-btn dpad-btn dpad-up" data-side="1" data-act="up" aria-label="Jump">▲</button>
+          <button type="button" class="pad-btn dpad-btn dpad-left" data-side="1" data-act="left" aria-label="Move left">◀</button>
+          <span class="dpad-hub" aria-hidden="true"></span>
+          <button type="button" class="pad-btn dpad-btn dpad-right" data-side="1" data-act="right" aria-label="Move right">▶</button>
+          <button type="button" class="pad-btn dpad-btn dpad-down" data-side="1" data-act="down" aria-label="Guard">▼</button>
         </div>
-        <div class="pad-actions">
-          <button class="pad-btn punch" data-side="1" data-act="punch">✊<small>PUNCH</small></button>
-          <button class="pad-btn kick" data-side="1" data-act="kick">🦶<small>KICK</small></button>
-          <button class="pad-btn special" data-side="1" data-act="special">⚡<small>KI</small></button>
+        <button type="button" class="ctl-ps sys-fs" aria-label="Fullscreen">PS</button>
+        <div class="faces" aria-label="Face buttons">
+          <button type="button" class="pad-btn face tri" data-side="1" data-act="kick" aria-label="Kick">△</button>
+          <button type="button" class="pad-btn face sqr" data-side="1" data-act="down" aria-label="Guard">□</button>
+          <button type="button" class="pad-btn face cir" data-side="1" data-act="special" aria-label="Ki blast">○</button>
+          <button type="button" class="pad-btn face cro" data-side="1" data-act="punch" aria-label="Punch">✕</button>
         </div>
       </div>
+      <div class="ctl-sysrow">
+        <button type="button" class="sys-btn sys-mute" aria-label="Toggle sound">SHARE</button>
+        <button type="button" class="sys-btn sys-pause" aria-label="Pause">OPTIONS</button>
+      </div>
     </div>
-    <div class="pad" id="pad2" style="display:none">
-      <div class="pad-label"><span style="color:#ff5b7f">花 <span id="pad2name">P2</span></span><span>HANA</span></div>
-      <div class="pad-grid">
-        <div class="dpad">
-          <span></span><button class="pad-btn" data-side="2" data-act="up">▲<small>JUMP</small></button><span></span>
-          <button class="pad-btn" data-side="2" data-act="left">◀<small>MOVE</small></button>
-          <button class="pad-btn" data-side="2" data-act="down">🛡<small>GUARD</small></button>
-          <button class="pad-btn" data-side="2" data-act="right">▶<small>MOVE</small></button>
+    <div class="controller" id="pad2" data-side="2" style="display:none">
+      <div class="ctl-top">
+        <button type="button" class="pad-btn shoulder" data-side="2" data-act="down" aria-label="Guard">L1</button>
+        <span class="ctl-brand"><span id="pad2name">P2</span><i>HANA</i></span>
+        <button type="button" class="pad-btn shoulder" data-side="2" data-act="up" aria-label="Jump">L2</button>
+      </div>
+      <div class="ctl-body">
+        <div class="dpad" aria-label="D-pad">
+          <button type="button" class="pad-btn dpad-btn dpad-up" data-side="2" data-act="up" aria-label="Jump">▲</button>
+          <button type="button" class="pad-btn dpad-btn dpad-left" data-side="2" data-act="left" aria-label="Move left">◀</button>
+          <span class="dpad-hub" aria-hidden="true"></span>
+          <button type="button" class="pad-btn dpad-btn dpad-right" data-side="2" data-act="right" aria-label="Move right">▶</button>
+          <button type="button" class="pad-btn dpad-btn dpad-down" data-side="2" data-act="down" aria-label="Guard">▼</button>
         </div>
-        <div class="pad-actions">
-          <button class="pad-btn punch" data-side="2" data-act="punch">✊<small>PUNCH</small></button>
-          <button class="pad-btn kick" data-side="2" data-act="kick">🦶<small>KICK</small></button>
-          <button class="pad-btn special" data-side="2" data-act="special">⚡<small>KI</small></button>
+        <button type="button" class="ctl-ps sys-fs" aria-label="Fullscreen">PS</button>
+        <div class="faces" aria-label="Face buttons">
+          <button type="button" class="pad-btn face tri" data-side="2" data-act="kick" aria-label="Kick">△</button>
+          <button type="button" class="pad-btn face sqr" data-side="2" data-act="down" aria-label="Guard">□</button>
+          <button type="button" class="pad-btn face cir" data-side="2" data-act="special" aria-label="Ki blast">○</button>
+          <button type="button" class="pad-btn face cro" data-side="2" data-act="punch" aria-label="Punch">✕</button>
         </div>
+      </div>
+      <div class="ctl-sysrow">
+        <button type="button" class="sys-btn sys-mute" aria-label="Toggle sound">SHARE</button>
+        <button type="button" class="sys-btn sys-pause" aria-label="Pause">OPTIONS</button>
       </div>
     </div>
   </div>
 
   <footer style="width:100%;max-width:1180px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:9px;letter-spacing:.14em;color:rgba(255,240,220,.4);text-transform:uppercase;padding-bottom:4px">
-    <button class="btn btn-sm" id="padsBtn2" style="font-size:9px;letter-spacing:.16em">👆 Touch controls</button>
+    <button class="btn btn-sm" id="padsBtn2" style="font-size:9px;letter-spacing:.16em">🎮 On-screen controller</button>
     <span>WASD + JKL · Arrows + 1 2 3 · Esc pause · R restart</span>
     <span style="display:flex;gap:10px"><span>60 FPS ENGINE</span><span>LOCAL RECORDS</span><span>SINGLE FILE</span></span>
   </footer>
@@ -1502,6 +1611,7 @@ body{-webkit-text-size-adjust:100%}
   var demo = makeMatch("local", true);
   var keys = new Set();
   var padHeld = { 1: new Set(), 2: new Set() };
+  var padCount = { 1: {}, 2: {} };
   var queue = { 1: [], 2: [] };
   var muted = false;
   var padsOn = false;
@@ -1956,6 +2066,12 @@ body{-webkit-text-size-adjust:100%}
   }
   function clearAnnounce() { var a = $("announce"); if (a) a.innerHTML = ""; lastAnnounce = ""; }
 
+  function resetPads() {
+    padHeld = { 1: new Set(), 2: new Set() };
+    padCount = { 1: {}, 2: {} };
+    document.querySelectorAll(".pad-btn").forEach(function (b) { b.classList.remove("active"); });
+  }
+
   function setScreen(next) {
     state = next;
     $("menu").hidden = next !== "menu";
@@ -1980,7 +2096,7 @@ body{-webkit-text-size-adjust:100%}
     match = m;
     fx.clear();
     queue = { 1: [], 2: [] };
-    padHeld = { 1: new Set(), 2: new Set() };
+    resetPads();
     keys.clear();
     currentResult = null;
     $("savedMsg").hidden = true;
@@ -2084,6 +2200,10 @@ body{-webkit-text-size-adjust:100%}
     $("pads").setAttribute("data-two", local ? "true" : "false");
     $("pad1name").textContent = mode === "solo" ? "YOU" : "P1";
     $("pad2name").textContent = guest ? "YOU" : "P2";
+    var tag1 = $("pad1") && $("pad1").querySelector(".ctl-brand i");
+    var tag2 = $("pad2") && $("pad2").querySelector(".ctl-brand i");
+    if (tag1) tag1.textContent = "KAZE";
+    if (tag2) tag2.textContent = "HANA";
     $("p1name").textContent = hudName(0);
     $("p2name").textContent = hudName(1);
   }
@@ -2272,31 +2392,61 @@ body{-webkit-text-size-adjust:100%}
     }
   });
   window.addEventListener("keyup", function (e) { keys.delete(e.key.toLowerCase()); });
-  window.addEventListener("blur", function () { keys.clear(); padHeld = { 1: new Set(), 2: new Set() }; document.querySelectorAll(".pad-btn").forEach(function (b) { b.classList.remove("active"); }); });
+  window.addEventListener("blur", function () { keys.clear(); resetPads(); });
   document.addEventListener("visibilitychange", function () { if (document.hidden && state === "fight") setScreen("paused"); });
 
   document.querySelectorAll(".pad-btn").forEach(function (btn) {
     var side = Number(btn.getAttribute("data-side")), act = btn.getAttribute("data-act");
-    function down(e) {
+    if (!act) return;
+    function press(e, fromPointer) {
       if (e) e.preventDefault();
       audio.unlock();
-      btn.classList.add("active");
       var set = padHeld[side];
-      var was = set.has(act);
+      var count = padCount[side][act] || 0;
+      padCount[side][act] = count + 1;
+      btn.classList.add("active");
+      if (count > 0) return; // another button already holds this action
       set.add(act);
-      if (!was && isEdge(act)) {
-        if (mode === "online" && net.role === "guest") { if (side === 2) guestEdge(act); }
-        else queueEdge(side, act);
-      }
-      if (btn.setPointerCapture && e && e.pointerId !== undefined) { try { btn.setPointerCapture(e.pointerId); } catch (err) {} }
+      if (!isEdge(act)) return;
+      if (mode === "online" && net.role === "guest") { if (side === 2) guestEdge(act); }
+      else queueEdge(side, act);
+      void fromPointer;
     }
-    function up(e) { if (e) e.preventDefault(); btn.classList.remove("active"); padHeld[side].delete(act); }
-    btn.addEventListener("pointerdown", down);
-    btn.addEventListener("pointerup", up);
-    btn.addEventListener("pointercancel", up);
-    btn.addEventListener("lostpointercapture", function () { btn.classList.remove("active"); padHeld[side].delete(act); });
+    function release(e) {
+      if (e) e.preventDefault();
+      var set = padHeld[side];
+      var count = padCount[side][act] || 0;
+      count = count > 0 ? count - 1 : 0;
+      padCount[side][act] = count;
+      btn.classList.remove("active");
+      if (count === 0) set.delete(act);
+    }
+    btn.addEventListener("pointerdown", function (e) {
+      press(e, true);
+      if (btn.setPointerCapture && e.pointerId !== undefined) { try { btn.setPointerCapture(e.pointerId); } catch (err) {} }
+    });
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("lostpointercapture", function () { release(); });
     btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   });
+
+  function toggleFullscreen() {
+    var doc = document;
+    var el = $("stage");
+    var target = doc.documentElement || el;
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      if (doc.exitFullscreen) doc.exitFullscreen();
+      else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+      return;
+    }
+    var req = target.requestFullscreen ? target.requestFullscreen() : (el.requestFullscreen ? el.requestFullscreen() : null);
+    if (req && req.catch) req.catch(function () {});
+  }
+
+  document.querySelectorAll(".sys-pause").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); togglePause(); }); });
+  document.querySelectorAll(".sys-mute").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); toggleMute(); }); });
+  document.querySelectorAll(".sys-fs").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); toggleFullscreen(); }); });
 
   function togglePause() {
     if (state === "fight") { setScreen("paused"); keys.clear(); audio.play("ui"); }
@@ -2380,19 +2530,7 @@ body{-webkit-text-size-adjust:100%}
   $("padsBtn").addEventListener("click", togglePads);
   $("padsBtn2").addEventListener("click", togglePads);
   $("pauseBtn").addEventListener("click", togglePause);
-  $("fsBtn").addEventListener("click", function () {
-    var doc = document;
-    var el = $("stage");
-    var target = doc.documentElement || el;
-    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
-      if (doc.exitFullscreen) doc.exitFullscreen();
-      else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
-      return;
-    }
-    if (target.requestFullscreen) target.requestFullscreen().catch(function () {});
-    else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
-    else if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
-  });
+  $("fsBtn").addEventListener("click", toggleFullscreen);
   $("clearScores").addEventListener("click", function () {
     scores = [];
     try { window.localStorage.removeItem(STORE); } catch (e) {}
