@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#08040f" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -182,6 +182,132 @@ body{-webkit-text-size-adjust:100%}
   .brand-sub{letter-spacing:.24em}
   .stage-wrap{padding-top:0}
   .overlay-full .panel{max-height:none}
+}
+
+/* ================= full-screen phone layout ================= */
+@media (max-width: 900px), (pointer: coarse) {
+  html { height: 100%; overflow: hidden; }
+  body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .page {
+    display: block;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+  .topbar {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    right: calc(env(safe-area-inset-right, 0px) + 8px);
+    left: auto;
+    width: auto;
+    z-index: 96;
+    gap: 5px;
+  }
+  .topbar .brand { display: none; }
+  .topbar .icon-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+    background: rgba(10, 4, 16, 0.5);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+    border-color: rgba(255, 240, 220, 0.22);
+  }
+  .topbar .btn {
+    background: rgba(10, 4, 16, 0.5);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+  }
+  .stage-wrap { display: block; height: 100%; }
+  .stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .stage::after { border-radius: 0; box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.55); }
+  .stage canvas { width: 100%; height: 100%; }
+  footer { display: none !important; }
+  .hud { padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 8px; }
+  .overlay {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 46px) !important;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .overlay-full { padding-left: calc(env(safe-area-inset-left, 0px) + 12px) !important; padding-right: calc(env(safe-area-inset-right, 0px) + 12px) !important; }
+
+  /* pads float inside the game screen */
+  .touch-deck {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 88;
+    max-width: none;
+    padding: 26px calc(env(safe-area-inset-right, 0px) + 10px) calc(env(safe-area-inset-bottom, 0px) + 10px) calc(env(safe-area-inset-left, 0px) + 10px);
+    gap: 9px;
+    align-items: flex-end;
+    background: linear-gradient(180deg, rgba(4, 2, 8, 0) 0%, rgba(4, 2, 8, 0.42) 45%, rgba(4, 2, 8, 0.72) 100%);
+    pointer-events: none;
+  }
+  .touch-deck.visible { display: flex; }
+  .touch-deck .pad {
+    pointer-events: auto;
+    padding: 5px;
+    border-radius: 15px;
+    background: rgba(9, 4, 16, 0.44);
+    border-color: rgba(255, 240, 220, 0.2);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    gap: 4px;
+  }
+  .touch-deck .pad-label { font-size: 7.5px; letter-spacing: 0.18em; opacity: 0.85; }
+  .touch-deck .pad-btn {
+    min-height: 50px;
+    font-size: 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 240, 220, 0.26);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .touch-deck .pad-btn small { font-size: 6.5px; letter-spacing: 0.06em; }
+  .touch-deck .pad-btn.active { background: linear-gradient(180deg, rgba(255, 214, 150, 0.9), rgba(255, 150, 70, 0.8)); }
+  .touch-deck .dpad { width: 124px; gap: 4px; }
+  .touch-deck .pad-grid { gap: 7px; }
+  /* two players on one phone: stack each pad vertically so both thumb zones fit */
+  .touch-deck[data-two="true"] { gap: 6px; }
+  .touch-deck[data-two="true"] .pad { flex: 1 1 0; }
+  .touch-deck[data-two="true"] .pad-grid { flex-direction: column; align-items: stretch; gap: 4px; }
+  .touch-deck[data-two="true"] .dpad { width: 100%; }
+  .touch-deck[data-two="true"] .pad-btn { min-height: 42px; font-size: 13px; }
+  .touch-deck[data-two="true"] .pad-btn small { display: none; }
+  .touch-deck[data-two="true"] .pad-label { justify-content: center; }
+  .touch-deck[data-two="true"] .pad-label span:last-child { display: none; }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .stage-wrap, .stage { height: 100vh; height: 100dvh; }
+}
+@media (max-width: 900px) and (pointer: coarse) and (orientation: landscape) {
+  .touch-deck { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
+  .touch-deck .pad-btn { min-height: 44px; }
+  .hud { padding-top: calc(env(safe-area-inset-top, 0px) + 4px); }
 }
 </style>
 </head>
@@ -1300,12 +1426,29 @@ body{-webkit-text-size-adjust:100%}
   }
 
   function render(ctx, w, h, m, t) {
-    var scale = Math.min(w / W, h / H), ox = (w - W * scale) / 2, oy = (h - H * scale) / 2;
+    var portrait = h > w * 1.05;
+    var scale = Math.min(w / W, h / H), ox = (w - W * scale) / 2, oy = (h - H * scale) / 2, camX = 0;
+    if (portrait) {
+      /* phone: zoom toward the fighters, follow their midpoint, zoom out if they split up */
+      var a = m.fighters[0], b = m.fighters[1];
+      var sep = Math.abs(a.x - b.x);
+      var desiredViewW = Math.min(W, Math.max(W * 0.56, sep + 300));
+      var arenaH = h * 0.62;
+      scale = Math.min(w / desiredViewW, arenaH / H);
+      var viewW = w / scale;
+      var mid = (a.x + b.x) / 2;
+      camX = Math.max(0, Math.min(W - viewW, mid - viewW / 2));
+      ox = 0;
+      oy = (h - H * scale) / 2 - h * 0.055;
+    }
     ctx.save();
     drawSky(ctx, w, h, t);
     ctx.save();
-    ctx.beginPath(); ctx.rect(ox, oy, W * scale, H * scale); ctx.clip();
-    ctx.translate(ox, oy); ctx.scale(scale, scale);
+    ctx.beginPath();
+    if (portrait) ctx.rect(0, oy, w, H * scale);
+    else ctx.rect(ox, oy, W * scale, H * scale);
+    ctx.clip();
+    ctx.translate(ox - camX * scale, oy); ctx.scale(scale, scale);
 
     if (!backdrop) {
       backdrop = document.createElement("canvas");
@@ -1337,6 +1480,17 @@ body{-webkit-text-size-adjust:100%}
     if (m.flash > 0.01) { ctx.fillStyle = "rgba(255,245,220," + Math.min(0.55, m.flash * 0.55) + ")"; ctx.fillRect(0, 0, W, H); }
     if (m.slowmo > 0) { ctx.fillStyle = "rgba(20,0,30," + Math.min(0.32, m.slowmo * 0.006) + ")"; ctx.fillRect(0, 0, W, H); }
     ctx.restore();
+
+    // continue the dojo floor beneath the arena on tall screens (pads live here)
+    var bandTop = oy + H * scale;
+    if (bandTop < h) {
+      var band = ctx.createLinearGradient(0, bandTop - 2, 0, h);
+      band.addColorStop(0, "#0d0611");
+      band.addColorStop(0.55, "#0a0510");
+      band.addColorStop(1, "#06030b");
+      ctx.fillStyle = band;
+      ctx.fillRect(0, bandTop - 2, w, h - bandTop + 2);
+    }
   }
 
   /* ------------------------------ ui / game ------------------------------ */
@@ -1927,6 +2081,7 @@ body{-webkit-text-size-adjust:100%}
     var guest = mode === "online" && net.role === "guest";
     $("pad1").style.display = guest ? "none" : "flex";
     $("pad2").style.display = local || guest ? "flex" : "none";
+    $("pads").setAttribute("data-two", local ? "true" : "false");
     $("pad1name").textContent = mode === "solo" ? "YOU" : "P1";
     $("pad2name").textContent = guest ? "YOU" : "P2";
     $("p1name").textContent = hudName(0);
@@ -2226,8 +2381,16 @@ body{-webkit-text-size-adjust:100%}
   $("padsBtn2").addEventListener("click", togglePads);
   $("pauseBtn").addEventListener("click", togglePause);
   $("fsBtn").addEventListener("click", function () {
+    var doc = document;
     var el = $("stage");
-    if (document.fullscreenElement) document.exitFullscreen();
+    var target = doc.documentElement || el;
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      if (doc.exitFullscreen) doc.exitFullscreen();
+      else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+      return;
+    }
+    if (target.requestFullscreen) target.requestFullscreen().catch(function () {});
+    else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
     else if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
   });
   $("clearScores").addEventListener("click", function () {
